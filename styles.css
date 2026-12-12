@@ -189,6 +189,10 @@ body{font-size:18px;line-height:1.7}
 .service-picks button:hover{border-color:var(--green);background:#f4f8ed}
 .reviews-section .section-top h2{color:#fff}
 .footer-bottom a{color:#d5dee6}
+.request-honey{position:absolute;left:-9999px;height:0;width:0;opacity:0}
+.form-status.is-error{color:#8a3b2a}
+.form-status.is-sent{color:var(--navy)}
+.form-status a{color:var(--navy);font-weight:700;border-bottom:1px solid var(--green)}
 @media(max-width:680px){
   .header{flex-wrap:nowrap;align-items:center;min-height:72px;padding:10px 16px;gap:8px}
   .logo{width:auto}

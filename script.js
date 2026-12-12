@@ -13,22 +13,6 @@
   }));
   const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
 
-  // Housecall Pro links. Leave blank until each booking path is ready.
-  // Full maintenance is the public online booking link.
-  // Midyear is the private link sent after a full service or in a reminder.
-  const HCP_FM_BOOKING_URL = '';
-  const HCP_MIDYEAR_BOOKING_URL = '';
-  function bindBooking(selector, url) {
-    if (!url) return;
-    $$(selector).forEach((link) => {
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    });
-  }
-  bindBooking('[data-hcp-booking="fm"]', HCP_FM_BOOKING_URL);
-  bindBooking('[data-hcp-booking="midyear"]', HCP_MIDYEAR_BOOKING_URL);
-
   $$('.nav-drop-btn').forEach((button) => {
     button.addEventListener('click', () => {
       const drop = button.closest('.nav-drop');
@@ -114,7 +98,7 @@
   function setStep(value, scroll){
     step=value;
     detailsPanel.hidden=value!==1; contactPanel.hidden=value!==2; reviewPanel.hidden=value!==3;
-    if(value===2){progress.style.width='82%';stepCount.textContent='Schedule';stepCaption.textContent='Request a time';}
+    if(value===2){progress.style.width='82%';stepCount.textContent='Your details';stepCaption.textContent='How to reach you';}
     if(value===3){progress.style.width='100%';stepCount.textContent='Review';stepCaption.textContent='One last look before sending';}
     if(value===1) renderQuestion();
     status.textContent='';
@@ -143,21 +127,76 @@
   backQuestion?.addEventListener('click',()=>{if(questionIndex>0){questionIndex--;renderQuestion();}});
   $('#back-questions')?.addEventListener('click',()=>setStep(1));
   $('#back-contact')?.addEventListener('click',()=>setStep(2));
+  const REQUEST_INBOX = 'info@cover-care.com';
+  let sending = false;
+  function requestRows(){
+    const rows=[['Service',selectedService.value],...questions.filter(item=>answers[item.name]).map(item=>[item.label,answers[item.name]]),['Preferred window',form.elements.window.value],['Name',form.elements.name.value.trim()],['Phone',form.elements.phone.value.trim()],['Email',form.elements.email.value.trim()],['Pool city / ZIP',form.elements.location.value.trim()]];
+    if(form.elements.message.value.trim()) rows.push(['Additional details',form.elements.message.value.trim()]);
+    return rows;
+  }
+  function mailtoFallback(rows){
+    const subject=`Cover Care request: ${selectedService.value}`;
+    const body=rows.map(([label,value])=>`${label}: ${value}`).join('\n');
+    return `mailto:${REQUEST_INBOX}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
   $('#to-review')?.addEventListener('click',()=>{
     const required=$$('[required]',contactPanel);
     const invalid=required.find(el=>!el.checkValidity());
     if(invalid){invalid.reportValidity();return;}
-    const rows=[['Service',selectedService.value],...questions.filter(item=>answers[item.name]).map(item=>[item.label,answers[item.name]]),['Preferred window',form.elements.window.value],['Name',form.elements.name.value],['Phone',form.elements.phone.value],['Email',form.elements.email.value],['Pool city / ZIP',form.elements.location.value]];
-    if(form.elements.club_interest?.checked) rows.push(['Covered Club','Interested in joining']);
-    if(form.elements.message.value.trim()) rows.push(['Additional details',form.elements.message.value.trim()]);
-    $('#review-summary').innerHTML=rows.map(([label,value])=>`<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('');
+    $('#review-summary').innerHTML=requestRows().map(([label,value])=>`<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('');
     setStep(3);
   });
-  form.addEventListener('submit',event=>{
+  form.addEventListener('submit',async event=>{
     event.preventDefault();
+    if(sending) return;
     const consent=form.elements.contact_consent;
     if(!consent.checked){consent.reportValidity();return;}
-    status.textContent='This preview is not connected to Housecall Pro yet, so your scheduling request has not been sent. Please call or email Cover Care until online booking is activated.';
+    if(!selectedService.value){
+      status.className='form-status is-error';
+      status.textContent='Choose a service before sending.';
+      return;
+    }
+    if(form.elements._honey?.value){
+      status.className='form-status is-sent';
+      status.textContent='Your request was sent. We’ll follow up to confirm a time.';
+      return;
+    }
+    const rows=requestRows();
+    const submitButton=form.querySelector('[type="submit"]');
+    sending=true;
+    submitButton.disabled=true;
+    status.className='form-status';
+    status.textContent='Sending your request…';
+    try{
+      const response=await fetch(`https://formsubmit.co/ajax/${REQUEST_INBOX}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({
+          _subject:`Cover Care request: ${selectedService.value} — ${form.elements.name.value.trim()}`,
+          _template:'table',
+          _captcha:'false',
+          _replyto:form.elements.email.value.trim(),
+          service:selectedService.value,
+          name:form.elements.name.value.trim(),
+          phone:form.elements.phone.value.trim(),
+          email:form.elements.email.value.trim(),
+          preferred_window:form.elements.window.value,
+          location:form.elements.location.value.trim(),
+          additional_details:form.elements.message.value.trim(),
+          request_details:rows.map(([label,value])=>`${label}: ${value}`).join('\n')
+        })
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok || String(data.success)==='false') throw new Error(data.message || 'not delivered');
+      status.className='form-status is-sent';
+      status.textContent=`Your request was sent. We’ll follow up at ${form.elements.phone.value.trim()} or ${form.elements.email.value.trim()} to confirm a time.`;
+      $$('button, input, select, textarea', form).forEach(el=>{el.disabled=true;});
+    }catch(error){
+      sending=false;
+      submitButton.disabled=false;
+      status.className='form-status is-error';
+      status.innerHTML=`Your request did not go through, so nothing was delivered yet. <a href="${mailtoFallback(rows)}">Email this request to our team</a>, or try sending again.`;
+    }
     status.scrollIntoView({behavior:'smooth',block:'center'});
   });
 })();

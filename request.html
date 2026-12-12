@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#17365f" />
-    <meta name="description" content="Request pool cover service from Cover Care. Scheduling will run through Housecall Pro." />
+    <meta name="description" content="Request pool cover service from Cover Care. Your request is emailed to our team." />
     <title>Request Service | Cover Care</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,7 +39,7 @@
         <div class="guided-heading">
           <div class="kicker"><span></span> REQUEST SERVICE</div>
           <h2 id="guided-title">Tell us what you need.</h2>
-          <p>A few questions, then a time request. Online scheduling for Pool Cover Cleaning &amp; Maintenance will open in Housecall Pro.</p>
+          <p>A few questions, then how to reach you. Your request is emailed to our team, and we’ll follow up to confirm a time.</p>
           <div class="service-picks">
             <button type="button" data-service="Pool Cover Cleaning &amp; Maintenance">Cleaning &amp; Maintenance</button>
             <button type="button" data-service="Pool Cover Repairs">Repairs</button>
@@ -71,13 +71,9 @@
               </div>
             </div>
             <div class="wizard-panel" id="wizard-contact" hidden>
-              <h3>Request a time.</h3>
-              <p class="panel-intro">Housecall Pro scheduling will power Pool Cover Cleaning &amp; Maintenance. Until that connection is live, tell us when you’d like service and how to reach you.</p>
-              <div class="scheduler-slot" id="hcp-scheduler">
-                <span>HOUSECALL PRO</span>
-                <b>The online scheduler will appear here.</b>
-                <p>Booking, availability, and confirmation will run through Housecall Pro.</p>
-              </div>
+              <h3>How should we reach you?</h3>
+              <p class="panel-intro">Tell us when you’d like service and how to reach you. We’ll follow up to confirm a time.</p>
+              <input class="request-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <label>Preferred service window *
                 <select name="window" required>
                   <option value="">Choose a window</option>
@@ -108,7 +104,7 @@
                 <button class="back-button" type="button" id="back-contact">← Back</button>
                 <button class="btn btn-green" type="submit">Send my request <span>↗</span></button>
               </div>
-              <p class="form-note">This scheduler will be powered by Housecall Pro. Your request is not sent until that connection is live.</p>
+              <p class="form-note">Sending delivers this request to our team. If it doesn’t go through, you’ll get a backup email link so it isn’t lost.</p>
             </div>
             <p class="form-status" id="wizard-status" role="status" aria-live="polite"></p>
           </form>
