@@ -13,24 +13,29 @@
   }));
   const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
 
-  // Paste the Housecall Pro URLs here when they are ready.
-  const HCP_PORTAL_URL = '';
-  const HCP_SIGNUP_URL = '';
-  const portalStatus = $('#portal-status');
-  function bindPortalLink(link, url) {
-    if (!url) {
-      link.addEventListener('click', (event) => event.preventDefault());
-      return;
-    }
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+  // Housecall Pro links. Leave blank until each booking path is ready.
+  // Full maintenance is the public online booking link.
+  // Midyear is the private link sent after a full service or in a reminder.
+  const HCP_FM_BOOKING_URL = '';
+  const HCP_MIDYEAR_BOOKING_URL = '';
+  function bindBooking(selector, url) {
+    if (!url) return;
+    $$(selector).forEach((link) => {
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    });
   }
-  $$('[data-hcp-portal]').forEach((link) => bindPortalLink(link, HCP_PORTAL_URL));
-  $$('[data-hcp-signup]').forEach((link) => bindPortalLink(link, HCP_SIGNUP_URL || HCP_PORTAL_URL));
-  if ((HCP_SIGNUP_URL || HCP_PORTAL_URL) && portalStatus) {
-    portalStatus.textContent = 'Opens your Covered Club account in Housecall Pro. No login or payment details are collected on this page.';
-  }
+  bindBooking('[data-hcp-booking="fm"]', HCP_FM_BOOKING_URL);
+  bindBooking('[data-hcp-booking="midyear"]', HCP_MIDYEAR_BOOKING_URL);
+
+  $$('.nav-drop-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      const drop = button.closest('.nav-drop');
+      const open = drop.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
+    });
+  });
 
   const wizard = $('#service-wizard');
   const form = $('#guided-form');
@@ -54,10 +59,14 @@
   const answers = {};
 
   const sets = {
-    'Cleaning & Maintenance': [
+    'Pool Cover Cleaning & Maintenance': [
       q('cover_condition','How is your cover doing?',['Looks good — due for routine service','Could use a thorough cleaning','Dirty, stained or has debris buildup','Not sure — I’d like it checked']),
       q('cover_type','What kind of cover do you have?',['Automatic safety cover','Manual cover','Not sure']),
       q('last_service','When was it last serviced?',['Within the last year','1–2 years ago','More than 2 years ago','I’m not sure'],false)
+    ],
+    'Midyear Basic Cover Cleaning': [
+      q('recent_full','Have you had Pool Cover Cleaning & Maintenance with Cover Care in the past 12 months?',['Yes, within the past 12 months','I’m not sure','No']),
+      q('vault_condition','How does the cover vault look?',['Reasonably clean','Some leaves or dirt','Full of leaves, mud, or debris','I can’t see the vault'])
     ],
     'Pool Cover Repairs': [
       q('repair_issue','What seems to be happening?',['Cover won’t open or close','Cover moves unevenly or gets stuck','Tears, holes or fabric damage','Track, rope or hardware issue','Motor or switch issue','Something else / not sure']),
@@ -102,24 +111,29 @@
     stepCount.textContent=`Question ${questionIndex+1} of ${questions.length}`;
     stepCaption.textContent='Your service details';
   }
-  function setStep(value){
+  function setStep(value, scroll){
     step=value;
     detailsPanel.hidden=value!==1; contactPanel.hidden=value!==2; reviewPanel.hidden=value!==3;
     if(value===2){progress.style.width='82%';stepCount.textContent='Schedule';stepCaption.textContent='Request a time';}
     if(value===3){progress.style.width='100%';stepCount.textContent='Review';stepCaption.textContent='One last look before sending';}
     if(value===1) renderQuestion();
     status.textContent='';
-    wizard.scrollIntoView({behavior:'smooth',block:'start'});
+    if(scroll!==false) wizard.scrollIntoView({behavior:'smooth',block:'start'});
   }
-  function chooseService(service){
+  function chooseService(service, scroll){
     selectedService.value=service; serviceName.textContent=service;
-    questions=sets[service] || [q('request_type','What can we help you with?',['Cleaning or maintenance','A repair','A replacement cover','A new installation','Business partnership','Covered Club information'])];
+    questions=sets[service] || [q('request_type','What can we help you with?',['Cleaning or maintenance','A repair','A replacement cover','A new installation','Business partnership'])];
     questionIndex=0; Object.keys(answers).forEach(key=>delete answers[key]);
     answerFields.innerHTML='';
-    setStep(1);
+    setStep(1, scroll);
   }
   $$('[data-service]').forEach(link=>link.addEventListener('click',()=>chooseService(link.dataset.service)));
-  $('#change-service')?.addEventListener('click',()=>$('#services')?.scrollIntoView({behavior:'smooth'}));
+  const preset=new URLSearchParams(location.search).get('service');
+  if(preset) chooseService(preset, false);
+  $('#change-service')?.addEventListener('click',()=>{
+    const services=$('#services') || $('.service-picks');
+    services?.scrollIntoView({behavior:'smooth'});
+  });
   nextQuestion?.addEventListener('click',()=>{
     const item=questions[questionIndex];
     if(item.required && !answers[item.name]) return;
@@ -134,7 +148,7 @@
     const invalid=required.find(el=>!el.checkValidity());
     if(invalid){invalid.reportValidity();return;}
     const rows=[['Service',selectedService.value],...questions.filter(item=>answers[item.name]).map(item=>[item.label,answers[item.name]]),['Preferred window',form.elements.window.value],['Name',form.elements.name.value],['Phone',form.elements.phone.value],['Email',form.elements.email.value],['Pool city / ZIP',form.elements.location.value]];
-    if(form.elements.club_interest.checked) rows.push(['Covered Club','Interested in joining']);
+    if(form.elements.club_interest?.checked) rows.push(['Covered Club','Interested in joining']);
     if(form.elements.message.value.trim()) rows.push(['Additional details',form.elements.message.value.trim()]);
     $('#review-summary').innerHTML=rows.map(([label,value])=>`<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('');
     setStep(3);

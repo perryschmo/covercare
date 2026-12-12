@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17365f" />
+    <meta name="description" content="Request pool cover service from Cover Care. Scheduling will run through Housecall Pro." />
+    <title>Request Service | Cover Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <a class="logo" href="index.html" aria-label="Cover Care home"><span class="logo-cover">COVER</span><span class="logo-care">CARE</span><small>LICENSE #00000</small></a>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"><i></i><i></i></button>
+      <nav class="nav" aria-label="Main navigation">
+        <div class="nav-drop">
+          <button class="nav-drop-btn" type="button" aria-expanded="false">Services</button>
+          <div class="nav-menu">
+            <a href="cleaning.html">Pool Cover Cleaning &amp; Maintenance</a>
+            <a href="repairs.html">Pool Cover Repairs</a>
+            <a href="replacement.html">Replacement Pool Covers</a>
+            <a href="installation.html">New System Installations</a>
+          </div>
+        </div>
+        <a href="index.html#about">About</a>
+        <a href="index.html#service-areas">Service Areas</a>
+        <a href="index.html#resources">FAQs</a>
+      </nav>
+      <div class="header-right">
+        <a class="phone" href="tel:0000000000">000-000-0000</a>
+        <a class="btn btn-green btn-header" href="request.html" aria-current="page">Request Service <span>↗</span></a>
+      </div>
+    </header>
+    <main>
+      <section class="guided shell" id="guided-inquiry" aria-labelledby="guided-title">
+        <div class="guided-heading">
+          <div class="kicker"><span></span> REQUEST SERVICE</div>
+          <h2 id="guided-title">Tell us what you need.</h2>
+          <p>A few questions, then a time request. Online scheduling for Pool Cover Cleaning &amp; Maintenance will open in Housecall Pro.</p>
+          <div class="service-picks">
+            <button type="button" data-service="Pool Cover Cleaning &amp; Maintenance">Cleaning &amp; Maintenance</button>
+            <button type="button" data-service="Pool Cover Repairs">Repairs</button>
+            <button type="button" data-service="Replacement Pool Covers">Replacement</button>
+            <button type="button" data-service="New System Installations">New installation</button>
+          </div>
+        </div>
+        <div class="wizard" id="service-wizard">
+          <div class="wizard-top">
+            <div>
+              <span class="wizard-eyebrow">YOUR SERVICE</span>
+              <b id="wizard-service-name">Choose a service</b>
+            </div>
+            <button class="text-button" id="change-service" type="button">Change service</button>
+          </div>
+          <div class="progress-track"><span id="wizard-progress"></span></div>
+          <div class="wizard-step-label">
+            <span id="wizard-step-count">Choose a service</span>
+            <span id="wizard-step-caption">One quick question at a time</span>
+          </div>
+          <form id="guided-form" novalidate>
+            <input type="hidden" name="service" id="selected-service" value="" />
+            <div id="answer-fields"></div>
+            <div class="wizard-panel" id="wizard-details">
+              <div id="dynamic-question" aria-live="polite"></div>
+              <div class="wizard-actions">
+                <button class="back-button" type="button" id="question-back" disabled>← Back</button>
+                <button class="btn btn-green" type="button" id="question-next" disabled>Continue <span>→</span></button>
+              </div>
+            </div>
+            <div class="wizard-panel" id="wizard-contact" hidden>
+              <h3>Request a time.</h3>
+              <p class="panel-intro">Housecall Pro scheduling will power Pool Cover Cleaning &amp; Maintenance. Until that connection is live, tell us when you’d like service and how to reach you.</p>
+              <div class="scheduler-slot" id="hcp-scheduler">
+                <span>HOUSECALL PRO</span>
+                <b>The online scheduler will appear here.</b>
+                <p>Booking, availability, and confirmation will run through Housecall Pro.</p>
+              </div>
+              <label>Preferred service window *
+                <select name="window" required>
+                  <option value="">Choose a window</option>
+                  <option>As soon as possible</option>
+                  <option>This week</option>
+                  <option>Next week</option>
+                  <option>I’m flexible</option>
+                </select>
+              </label>
+              <div class="form-grid">
+                <label>First and last name *<input name="name" autocomplete="name" required placeholder="Your name" /></label>
+                <label>Best phone number *<input name="phone" type="tel" autocomplete="tel" required placeholder="(555) 555-5555" /></label>
+              </div>
+              <label>Email address *<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+              <label>Pool city or ZIP code *<input name="location" autocomplete="postal-code" required placeholder="City or ZIP code" /></label>
+              <label>Anything else you'd like us to know?<textarea name="message" rows="3" placeholder="Optional details…"></textarea></label>
+              <div class="wizard-actions">
+                <button class="back-button" type="button" id="back-questions">← Back</button>
+                <button class="btn btn-green" type="button" id="to-review">Review request <span>→</span></button>
+              </div>
+            </div>
+            <div class="wizard-panel" id="wizard-review" hidden>
+              <h3>Take a look before sending.</h3>
+              <p class="panel-intro">Here’s a quick summary of your request.</p>
+              <div class="review-summary" id="review-summary"></div>
+              <label class="consent-check"><input type="checkbox" name="contact_consent" value="yes" required /> I agree that Cover Care may contact me about this inquiry.</label>
+              <div class="wizard-actions">
+                <button class="back-button" type="button" id="back-contact">← Back</button>
+                <button class="btn btn-green" type="submit">Send my request <span>↗</span></button>
+              </div>
+              <p class="form-note">This scheduler will be powered by Housecall Pro. Your request is not sent until that connection is live.</p>
+            </div>
+            <p class="form-status" id="wizard-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="shell footer-bottom" style="border:0">
+        <span>© <span id="year"></span> Cover Care. All rights reserved.</span>
+        <a href="index.html">Back to the homepage</a>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
