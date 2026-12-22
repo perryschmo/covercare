@@ -86,14 +86,14 @@
   function renderQuestion(){
     const item=questions[questionIndex];
     const selected=answers[item.name] || '';
-    questionHost.innerHTML=`<fieldset class="question-block"><legend>${questionIndex+1} of ${questions.length} · ${escapeHtml(item.label)}${item.required?' *':''}</legend><div class="choice-grid">${item.options.map(option=>`<label class="choice-option"><input type="radio" name="${item.name}" value="${escapeHtml(option)}" ${selected===option?'checked':''}><span>${escapeHtml(option)}</span></label>`).join('')}</div></fieldset>`;
+    questionHost.innerHTML=`<fieldset class="question-block"><legend>${escapeHtml(item.label)}${item.required?' *':''}</legend><div class="choice-grid">${item.options.map(option=>`<label class="choice-option"><input type="radio" name="${item.name}" value="${escapeHtml(option)}" ${selected===option?'checked':''}><span><i class="radio-dot"></i>${escapeHtml(option)}</span></label>`).join('')}</div></fieldset>`;
     $$('input[type="radio"]',questionHost).forEach(input=>input.addEventListener('change',()=>{answers[item.name]=input.value; nextQuestion.disabled=false;}));
     nextQuestion.disabled=item.required && !selected;
     backQuestion.disabled=questionIndex===0;
     nextQuestion.innerHTML=questionIndex===questions.length-1?'Continue <span>→</span>':'Next question <span>→</span>';
     progress.style.width=`${(questionIndex+1)/(questions.length+2)*100}%`;
     stepCount.textContent=`Question ${questionIndex+1} of ${questions.length}`;
-    stepCaption.textContent='Your service details';
+    stepCaption.textContent='';
   }
   function setStep(value, scroll){
     step=value;
@@ -105,7 +105,7 @@
     if(scroll!==false) wizard.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function chooseService(service, scroll){
-    selectedService.value=service; serviceName.textContent=service;
+    selectedService.value=service; serviceName.textContent=service; $$('.service-tile').forEach(t=>t.classList.toggle('is-selected',t.dataset.service===service));
     questions=sets[service] || [q('request_type','What can we help you with?',['Cleaning or maintenance','A repair','A replacement cover','A new installation','Business partnership'])];
     questionIndex=0; Object.keys(answers).forEach(key=>delete answers[key]);
     answerFields.innerHTML='';
@@ -114,8 +114,9 @@
   $$('[data-service]').forEach(link=>link.addEventListener('click',()=>chooseService(link.dataset.service)));
   const preset=new URLSearchParams(location.search).get('service');
   if(preset) chooseService(preset, false);
+  else if($('.service-tile')) chooseService($('.service-tile').dataset.service, false);
   $('#change-service')?.addEventListener('click',()=>{
-    const services=$('#services') || $('.service-picks');
+    const services=$('.service-picks');
     services?.scrollIntoView({behavior:'smooth'});
   });
   nextQuestion?.addEventListener('click',()=>{

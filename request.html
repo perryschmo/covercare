@@ -13,7 +13,7 @@
   </head>
   <body>
     <header class="header">
-      <a class="logo" href="index.html" aria-label="Cover Care home"><span class="logo-cover">COVER</span><span class="logo-care">CARE</span><small>LICENSE #00000</small></a>
+      <a class="logo" href="index.html" aria-label="Cover Care home"><img class="logo-img" src="assets/logo.png" alt="Cover Care" /><small>LICENSE #980313</small></a>
       <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"><i></i><i></i></button>
       <nav class="nav" aria-label="Main navigation">
         <div class="nav-drop">
@@ -30,35 +30,52 @@
         <a href="index.html#resources">FAQs</a>
       </nav>
       <div class="header-right">
-        <a class="phone" href="tel:0000000000">000-000-0000</a>
+        <a class="phone" href="tel:+18448268377">1-844-8-COVERS</a>
         <a class="btn btn-green btn-header" href="request.html" aria-current="page">Request Service <span>↗</span></a>
       </div>
     </header>
     <main>
       <section class="guided shell" id="guided-inquiry" aria-labelledby="guided-title">
-        <div class="guided-heading">
-          <div class="kicker"><span></span> REQUEST SERVICE</div>
-          <h2 id="guided-title">Tell us what you need.</h2>
-          <p>A few questions, then how to reach you. Your request is emailed to our team, and we’ll follow up to confirm a time.</p>
-          <div class="service-picks">
-            <button type="button" data-service="Pool Cover Cleaning &amp; Maintenance">Cleaning &amp; Maintenance</button>
-            <button type="button" data-service="Pool Cover Repairs">Repairs</button>
-            <button type="button" data-service="Replacement Pool Covers">Replacement</button>
-            <button type="button" data-service="New System Installations">New installation</button>
-          </div>
+        <div class="step-head" id="services">
+          <span class="step-kicker">STEP 1</span>
+          <h2 id="guided-title">How Can We Help You?</h2>
+          <p>Choose a service below, then answer a few quick questions.</p>
+        </div>
+        <div class="service-tiles service-picks">
+          <button type="button" class="service-tile" data-service="Pool Cover Cleaning &amp; Maintenance">
+            <i class="tile-check" aria-hidden="true">&#10003;</i>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 36h44v8a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/><path d="M14 36l4-8h28l4 8"/><path d="M20 48v-8M28 48v-8M36 48v-8M44 48v-8"/><path d="M44 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM22 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
+            <span>Cover Cleaning &amp; Maintenance</span>
+          </button>
+          <button type="button" class="service-tile" data-service="Pool Cover Repairs">
+            <i class="tile-check" aria-hidden="true">&#10003;</i>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M42 10a12 12 0 0 0-9 16L12 47a5 5 0 0 0 7 7l21-21a12 12 0 0 0 16-9l-8 5-6-2-2-6z"/><path d="M14 12l10 10M10 18l6-6 10 10-6 6z"/><path d="M26 38l-8 8"/></svg>
+            <span>Cover Repair</span>
+          </button>
+          <button type="button" class="service-tile" data-service="Replacement Pool Covers">
+            <i class="tile-check" aria-hidden="true">&#10003;</i>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22h40v20H12z" opacity="0"/><path d="M14 20c-6 0-6 24 0 24h34c5 0 5-24 0-24z"/><ellipse cx="14" cy="32" rx="5" ry="12"/><ellipse cx="14" cy="32" rx="1.5" ry="5"/><path d="M48 20v24"/></svg>
+            <span>Replacement Pool Cover</span>
+          </button>
+          <button type="button" class="service-tile" data-service="New System Installations">
+            <i class="tile-check" aria-hidden="true">&#10003;</i>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M30 10v30M40 10v30M30 18h10M30 28h10"/><path d="M30 10a4 4 0 0 0-8 0M40 10a4 4 0 0 1 8 0"/><path d="M6 46c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4M6 54c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4"/><circle cx="50" cy="22" r="8"/><path d="M50 18v8M46 22h8"/></svg>
+            <span>New Pool Cover System</span>
+          </button>
+        </div>
+        <div class="step-head step-head-2">
+          <span class="step-kicker">STEP 2</span>
+          <h2>Complete Your Service Request</h2>
         </div>
         <div class="wizard" id="service-wizard">
           <div class="wizard-top">
-            <div>
-              <span class="wizard-eyebrow">YOUR SERVICE</span>
-              <b id="wizard-service-name">Choose a service</b>
-            </div>
+            <b id="wizard-service-name">Choose a service</b>
             <button class="text-button" id="change-service" type="button">Change service</button>
           </div>
           <div class="progress-track"><span id="wizard-progress"></span></div>
           <div class="wizard-step-label">
             <span id="wizard-step-count">Choose a service</span>
-            <span id="wizard-step-caption">One quick question at a time</span>
+            <span id="wizard-step-caption"></span>
           </div>
           <form id="guided-form" novalidate>
             <input type="hidden" name="service" id="selected-service" value="" />

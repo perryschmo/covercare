@@ -1,0 +1,16 @@
+# Cover Care static site on Bluehost
+DirectoryIndex index.html
+Options -Indexes
+
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Keep the geo database and library private
+RewriteRule ^geo/(data|lib)/ - [F,L]
+
+# California-only: send every page through the gate
+RewriteRule ^$ geo/gate.php?page=index.html [L,QSA]
+RewriteRule ^([A-Za-z0-9_-]+\.html)$ geo/gate.php?page=$1 [L,QSA]
