@@ -91,13 +91,9 @@
               <h3>How should we reach you?</h3>
               <p class="panel-intro">Tell us when you’d like service and how to reach you. We’ll follow up to confirm a time.</p>
               <input class="request-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
-              <label>Preferred service window *
+              <label><span id="window-label-text">Preferred service window *</span>
                 <select name="window" required>
-                  <option value="">Choose a window</option>
-                  <option>As soon as possible</option>
-                  <option>This week</option>
-                  <option>Next week</option>
-                  <option>I’m flexible</option>
+                  <option value="">Choose one</option>
                 </select>
               </label>
               <div class="form-grid">
@@ -105,7 +101,11 @@
                 <label>Best phone number *<input name="phone" type="tel" autocomplete="tel" required placeholder="(555) 555-5555" /></label>
               </div>
               <label>Email address *<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
-              <label>Pool city or ZIP code *<input name="location" autocomplete="postal-code" required placeholder="City or ZIP code" /></label>
+              <label>Pool service address<input name="street" autocomplete="address-line1" placeholder="House number and street" /></label>
+              <div class="form-grid">
+                <label>City *<input name="city" autocomplete="address-level2" required placeholder="City" /></label>
+                <label>ZIP code *<input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="ZIP code" /></label>
+              </div>
               <label>Anything else you'd like us to know?<textarea name="message" rows="3" placeholder="Optional details…"></textarea></label>
               <div class="wizard-actions">
                 <button class="back-button" type="button" id="back-questions">← Back</button>
