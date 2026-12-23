@@ -1,16 +1,12 @@
-# Cover Care static site on Bluehost
+# Cover Care static site on Bluehost.
+# California-only access is enforced by the Cloudflare Worker (cloudflare/ca-only-worker.js).
 DirectoryIndex index.html
 Options -Indexes
+ErrorDocument 404 /404.html
 
 RewriteEngine On
 
-# Force HTTPS
+# Force HTTPS (Cloudflare sends X-Forwarded-Proto)
 RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-# Keep the geo database and library private
-RewriteRule ^geo/(data|lib)/ - [F,L]
-
-# California-only: send every page through the gate
-RewriteRule ^$ geo/gate.php?page=index.html [L,QSA]
-RewriteRule ^([A-Za-z0-9_-]+\.html)$ geo/gate.php?page=$1 [L,QSA]
