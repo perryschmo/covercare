@@ -7,13 +7,16 @@ const ALLOWED_REGION = 'CA';
 const OPEN = [/^\/assets\//, /\.(css|js|png|jpe?g|svg|ico|webp)$/i, /^\/\.well-known\//];
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const cf = request.cf || {};
     const inCalifornia = cf.country === ALLOWED_COUNTRY && cf.regionCode === ALLOWED_REGION;
 
     if (inCalifornia || OPEN.some((re) => re.test(url.pathname))) {
-      return fetch(request);
+      // Bluehost only serves requests carrying this header (see .htaccess).
+      const forwarded = new Request(request);
+      forwarded.headers.set('X-CC-Gate', env.GATE_SECRET);
+      return fetch(forwarded);
     }
 
     const blocked = await fetch(new URL('/blocked.html', url.origin));
