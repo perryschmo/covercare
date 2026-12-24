@@ -24,3 +24,15 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Clean URLs: /index.html -> /, /repairs.html -> /repairs (old links still work)
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/([A-Za-z0-9_-]+)\.html[\s?] [NC]
+RewriteCond %1 !^(blocked|404)$
+RewriteRule ^([A-Za-z0-9_-]+)\.html$ /$1 [R=301,L]
+# Serve /repairs from repairs.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.html [L]
