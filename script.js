@@ -162,6 +162,8 @@
   $('#back-questions')?.addEventListener('click',()=>setStep(1));
   $('#back-contact')?.addEventListener('click',()=>setStep(2));
   const REQUEST_INBOX = 'info@cover-care.com';
+  // FormSubmit alias for REQUEST_INBOX, so the address isn't exposed in the request.
+  const FORMSUBMIT_ID = '4b2a9eb2ef82969aefbf6108281ec2dc';
   const CONFIRMATION='<b class="confirm-title">Thank you for contacting Cover Care!</b><span>We’ve received your service request. A member of our team will contact you to review your service needs, discuss pricing and arrange an appointment.</span><span>If you have any questions or need immediate assistance, please call or text us at <a href="tel:+18189341812">(818) 934-1812</a>.</span>';
   let sending = false;
   function requestRows(){
@@ -208,7 +210,7 @@
     status.className='form-status';
     status.textContent='Sending your request…';
     try{
-      const response=await fetch(`https://formsubmit.co/ajax/${REQUEST_INBOX}`,{
+      const response=await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_ID}`,{
         method:'POST',
         headers:{'Content-Type':'application/json',Accept:'application/json'},
         body:JSON.stringify({
